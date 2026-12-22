@@ -1,0 +1,262 @@
+@prefix : <http://www.semanticweb.org/climate/> .
+@prefix cm: <http://www.semanticweb.org/climate/> .
+@prefix fn: <http://www.w3.org/2005/xpath-functions> .
+@prefix gn: <http://www.geonames.org/ontology#> .
+@prefix sr: <http://www.openrdf.org/config/repository/sail#> .
+@prefix afn: <http://jena.apache.org/ARQ/function#> .
+@prefix agg: <http://jena.apache.org/ARQ/function/aggregate#> .
+@prefix apf: <http://jena.apache.org/ARQ/property#> .
+@prefix map: <http://www.w3.org/2005/xpath-functions/map> .
+@prefix ofn: <http://www.ontotext.com/sparql/functions/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rep: <http://www.openrdf.org/config/repository#> .
+@prefix wgs: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix geof: <http://www.opengis.net/def/function/geosparql/> .
+@prefix list: <http://jena.apache.org/ARQ/list#> .
+@prefix math: <http://www.w3.org/2005/xpath-functions/math> .
+@prefix path: <http://www.ontotext.com/path#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sail: <http://www.openrdf.org/config/sail#> .
+@prefix spif: <http://spinrdf.org/spif#> .
+@prefix array: <http://www.w3.org/2005/xpath-functions/array> .
+@prefix omgeo: <http://www.ontotext.com/owlim/geo#> .
+@prefix geoext: <http://rdf.useekm.com/ext#> .
+@prefix graphdb: <http://www.ontotext.com/config/graphdb#> .
+@base <http://www.semanticweb.org/climate/> .
+
+<http://www.semanticweb.org/climate/> rdf:type owl:Ontology .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://www.semanticweb.org/climate/hasOccurrenceDate
+cm:hasOccurrenceDate rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.semanticweb.org/climate/hasEmission
+cm:hasEmission rdf:type owl:ObjectProperty ,
+                        owl:AsymmetricProperty ,
+                        owl:IrreflexiveProperty ;
+               rdfs:domain cm:Continent ;
+               rdfs:range cm:EmissionType .
+
+
+###  http://www.semanticweb.org/climate/increases
+cm:increases rdf:type owl:ObjectProperty ,
+                      owl:AsymmetricProperty ,
+                      owl:IrreflexiveProperty ;
+             rdfs:domain cm:EmissionType ;
+             rdfs:range cm:Temperature ;
+             rdfs:comment "emission type contributes to increase of temperature" .
+
+
+###  http://www.semanticweb.org/climate/locatedIn
+cm:locatedIn rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ,
+                      owl:AsymmetricProperty ;
+             rdfs:domain cm:Country ;
+             rdfs:range cm:Continent ;
+             rdfs:comment "country located in certain continent" .
+
+
+###  http://www.semanticweb.org/climate/occurredIn
+cm:occurredIn rdf:type owl:ObjectProperty ,
+                       owl:FunctionalProperty ;
+              rdfs:domain cm:NaturalDisasters ;
+              rdfs:range cm:Country ;
+              rdfs:comment "country of occurence of the natural disaster" .
+
+
+###  http://www.semanticweb.org/climate/temperatureIncrease
+cm:temperatureIncrease rdf:type owl:ObjectProperty ,
+                                owl:AsymmetricProperty ,
+                                owl:IrreflexiveProperty ;
+                       rdfs:domain cm:Continent ;
+                       rdfs:range cm:Temperature .
+
+
+###  http://www.semanticweb.org/climate/triggeredBy
+cm:triggeredBy rdf:type owl:ObjectProperty ;
+               owl:inverseOf cm:triggers ;
+               rdf:type owl:IrreflexiveProperty ;
+               rdfs:domain cm:NaturalDisasters ;
+               rdfs:range cm:Temperature ;
+               rdfs:comment "natural disaster triggered by temperature change" .
+
+
+###  http://www.semanticweb.org/climate/triggers
+cm:triggers rdf:type owl:ObjectProperty ,
+                     owl:AsymmetricProperty ,
+                     owl:IrreflexiveProperty ;
+            rdfs:domain cm:Temperature ;
+            rdfs:range cm:NaturalDisasters ;
+            rdfs:comment "temperature change triggers natural disaster" .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.semanticweb.org/climate/emissionAmount
+cm:emissionAmount rdf:type owl:DatatypeProperty ;
+                  rdfs:domain cm:EmissionType ;
+                  rdfs:range xsd:decimal ;
+                  rdfs:comment "amount of emission in certain units" .
+
+
+###  http://www.semanticweb.org/climate/emissionUnit
+cm:emissionUnit rdf:type owl:DatatypeProperty ;
+                rdfs:domain cm:EmissionType ;
+                rdfs:range xsd:string ;
+                rdfs:comment "unit of the emission, for example: thousand metric tons of carbon dioxide" .
+
+
+###  http://www.semanticweb.org/climate/emissionYear
+cm:emissionYear rdf:type owl:DatatypeProperty ;
+                rdfs:domain cm:EmissionType ;
+                rdfs:range xsd:integer ;
+                rdfs:comment "year of emission gas" .
+
+
+###  http://www.semanticweb.org/climate/hasDeathCount
+cm:hasDeathCount rdf:type owl:DatatypeProperty ;
+                 rdfs:domain cm:NaturalDisasters ;
+                 rdfs:range xsd:integer ;
+                 rdfs:comment "death count of natural disaster" .
+
+
+###  http://www.semanticweb.org/climate/hasImpact
+cm:hasImpact rdf:type owl:DatatypeProperty ;
+             rdfs:domain cm:NaturalDisasters ;
+             rdfs:range xsd:string ;
+             rdfs:comment "natural disaster has a certain impact" .
+
+
+###  http://www.semanticweb.org/climate/hasInjuryCount
+cm:hasInjuryCount rdf:type owl:DatatypeProperty ;
+                  rdfs:domain cm:NaturalDisasters ;
+                  rdfs:range xsd:integer ;
+                  rdfs:comment "injury count of natural disaster" .
+
+
+###  http://www.semanticweb.org/climate/hasOccurenceDate
+cm:hasOccurenceDate rdf:type owl:DatatypeProperty ;
+                    rdfs:domain cm:NaturalDisasters ;
+                    rdfs:range xsd:integer ;
+                    rdfs:comment "occurence year of natural disaster" .
+
+
+###  http://www.semanticweb.org/climate/temperatureDate
+cm:temperatureDate rdf:type owl:DatatypeProperty ;
+                   rdfs:domain cm:Temperature ;
+                   rdfs:range xsd:string .
+
+
+###  http://www.semanticweb.org/climate/totalAffected
+cm:totalAffected rdf:type owl:DatatypeProperty ;
+                 rdfs:domain cm:NaturalDisasters ;
+                 rdfs:range xsd:integer .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.semanticweb.org/climate/CO2
+cm:CO2 rdf:type owl:Class ;
+       rdfs:subClassOf cm:EmissionType .
+
+
+###  http://www.semanticweb.org/climate/Continent
+cm:Continent rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/climate/Country
+cm:Country rdf:type owl:Class ;
+           rdfs:subClassOf [ rdf:type owl:Restriction ;
+                             owl:onProperty cm:locatedIn ;
+                             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                             owl:onClass cm:Continent
+                           ] .
+
+
+###  http://www.semanticweb.org/climate/Drought
+cm:Drought rdf:type owl:Class ;
+           rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/Earthquake
+cm:Earthquake rdf:type owl:Class ;
+              rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/EmissionType
+cm:EmissionType rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/climate/ExtremeTemperature
+cm:ExtremeTemperature rdf:type owl:Class ;
+                      rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/Flood
+cm:Flood rdf:type owl:Class ;
+         rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/GreenhouseGas
+cm:GreenhouseGas rdf:type owl:Class ;
+                 rdfs:subClassOf cm:EmissionType .
+
+
+###  http://www.semanticweb.org/climate/MassMovement
+cm:MassMovement rdf:type owl:Class ;
+                rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/Methane
+cm:Methane rdf:type owl:Class ;
+           rdfs:subClassOf cm:EmissionType .
+
+
+###  http://www.semanticweb.org/climate/NaturalDisasters
+cm:NaturalDisasters rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/climate/Storm
+cm:Storm rdf:type owl:Class ;
+         rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/Temperature
+cm:Temperature rdf:type owl:Class ;
+               rdfs:subClassOf [ rdf:type owl:Restriction ;
+                                 owl:onProperty cm:triggers ;
+                                 owl:someValuesFrom cm:NaturalDisasters
+                               ] .
+
+
+###  http://www.semanticweb.org/climate/Tornado
+cm:Tornado rdf:type owl:Class ;
+           rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/VolcanicActivity
+cm:VolcanicActivity rdf:type owl:Class ;
+                    rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  http://www.semanticweb.org/climate/Wildfire
+cm:Wildfire rdf:type owl:Class ;
+            rdfs:subClassOf cm:NaturalDisasters .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

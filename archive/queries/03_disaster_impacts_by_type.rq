@@ -1,0 +1,40 @@
+PREFIX cm: <http://www.semanticweb.org/climate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?disasterType 
+       (COUNT(DISTINCT ?disaster) AS ?totalOccurrences)
+       (SUM(COALESCE(?totalAffected, 0)) AS ?cumulativePeopleAffected)
+       (SUM(COALESCE(?deathCount, 0)) AS ?cumulativeFatalities)
+       (AVG(?tempValue) AS ?averageAssociatedTemp)
+       (MAX(?tempValue) AS ?maxAssociatedTemp)
+       (MIN(?year) AS ?firstRecorded)
+       (MAX(?year) AS ?lastRecorded)
+WHERE {
+  # Get all natural disaster instances
+  ?disaster a ?disasterType .
+  ?disasterType rdfs:subClassOf cm:NaturalDisasters .
+  ?disaster cm:hasOccurrenceDate ?year .
+  
+  # Get disaster impact metrics
+  OPTIONAL { ?disaster cm:totalAffected ?totalAffected }
+  OPTIONAL { ?disaster cm:hasDeathCount ?deathCount }
+  
+  # Link to geographic and temperature data
+  ?disaster cm:occurredIn ?country .
+  ?country cm:locatedIn ?continent .
+  
+  # Get temperature data for correlation analysis
+  ?continent cm:temperatureIncrease ?tempIndividual .
+  
+  # Extract temperature metrics
+  BIND (REPLACE(STR(?tempIndividual), "^.*/([0-9]+\\.[0-9]+)_([0-9]{4})-[0-9]{2}$", "$1") AS ?tempValueStr)
+  BIND (REPLACE(STR(?tempIndividual), "^.*/([0-9]+\\.[0-9]+)_([0-9]{4})-[0-9]{2}$", "$2") AS ?tempYearStr)
+  BIND (xsd:decimal(?tempValueStr) AS ?tempValue)
+  BIND (xsd:integer(?tempYearStr) AS ?tempYear)
+  
+  # Ensure year alignment
+  FILTER (?year = ?tempYear)
+  FILTER (?year >= 2010 && ?year <= 2023)
+}
+GROUP BY ?disasterType
+ORDER BY DESC(?cumulativePeopleAffected) DESC(?totalOccurrences)
